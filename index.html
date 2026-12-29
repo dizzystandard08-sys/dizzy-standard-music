@@ -2,507 +2,4580 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12">
 <title>Dizzy Standard Music</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-* { box-sizing: border-box; }
+:root{
+--bg:#090b12;
+--card:#151b29;
+--gold:#f5c451;
+--text:#f5f6fa;
+--muted:#9aa3b5;
+--line:#2b3448;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(circle at 85% 0,#25213a,transparent 35%),var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif;
+}
+header{
+position:sticky;
+top:0;
+background:#090b12ed;
+border-bottom:1px solid var(--line);
+z-index:3;
+}
+.top,main{
+max-width:1100px;
+margin:auto;
+padding:15px 18px;
+}
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+.brand{font-weight:900;letter-spacing:1px}
+.brand small{
+display:block;
+color:var(--muted);
+font-size:10px;
+letter-spacing:2px;
+margin-top:4px;
+}
+.logo{
+display:inline-grid;
+place-items:center;
+background:var(--gold);
+color:#17120a;
+width:38px;
+height:38px;
+border-radius:12px;
+margin-right:9px;
+}
+button{
+border:0;
+border-radius:11px;
+padding:11px 15px;
+background:var(--gold);
+color:#17120a;
+font-weight:800;
+cursor:pointer;
+}
+.secondary{
+background:#20283a;
+color:white;
+border:1px solid var(--line);
+}
+.danger{background:#572632;color:#fff}
+.small{padding:8px 10px;font-size:12px}
+.hero{
+margin-top:12px;
+padding:34px 25px;
+border:1px solid #62502d;
+border-radius:23px;
+background:linear-gradient(120deg,#302617,#171c2c 65%);
+}
+.eyebrow{
+font-size:11px;
+color:var(--gold);
+font-weight:bold;
+letter-spacing:3px;
+}
+.hero h1{
+font-size:clamp(34px,7vw,58px);
+line-height:1.03;
+margin:12px 0;
+}
+.hero p{
+color:#c4cad5;
+line-height:1.6;
+max-width:550px;
+}
+.gold{color:var(--gold)}
+.section{margin-top:28px}
+.head{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+margin-bottom:14px;
+}
+.head h2{margin:5px 0}
+.muted{color:var(--muted);font-size:13px}
+.search,.field{
+background:#0d121d;
+border:1px solid var(--line);
+border-radius:11px;
+color:white;
+padding:12px;
+width:100%;
+outline:none;
+}
+.search{max-width:350px}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+gap:14px;
+}
+.card,.box{
+background:var(--card);
+border:1px solid var(--line);
+border-radius:17px;
+overflow:hidden;
+}
+.cover,.placeholder{
+width:100%;
+aspect-ratio:1;
+object-fit:cover;
+background:#222a3d;
+}
+.placeholder{
+display:grid;
+place-items:center;
+font-size:65px;
+color:var(--gold);
+}
+.body{padding:13px}
+.title{
+font-weight:bold;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+}
+.artist{
+color:var(--muted);
+font-size:13px;
+margin:5px 0 10px;
+}
+.card audio{width:100%;height:38px}
+.download{
+display:block;
+text-decoration:none;
+margin-top:8px;
+}
+.download button{width:100%}
+.box{padding:17px}
+.tabs,.row{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+align-items:center;
+}
+.tabs{margin:14px 0}
+.tab.active{
+background:var(--gold);
+color:#17120a;
+}
+.panel{display:none}
+.panel.active{display:block}
+.form{
+display:grid;
+gap:10px;
+max-width:520px;
+}
+.field:focus,.search:focus{border-color:var(--gold)}
+textarea.field{min-height:85px}
+.notice{
+padding:12px;
+background:#1a293b;
+border:1px solid #314966;
+border-radius:11px;
+color:#d5e2f2;
+font-size:13px;
+line-height:1.5;
+margin:12px 0;
+}
+.status{
+color:#55d6a4;
+font-size:13px;
+margin-top:10px;
+white-space:pre-wrap;
+}
+.hidden{display:none!important}
+footer{
+text-align:center;
+color:var(--muted);
+padding:28px;
+font-size:12px;
+border-top:1px solid var(--line);
+margin-top:30px;
+}
+@media(max-width:600px){
+.top{padding:12px}
+.hero{padding:26px 18px}
+.head{
+align-items:flex-start;
+flex-direction:column;
+}
+.search{max-width:none}
+.grid{
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:9px;
+}
+.body{padding:9px}
+.title{font-size:14px}
+.card audio{height:32px}
+}
+  /* SONG DETAILS PAGE */
 
-body {
-    margin: 0;
-    background: #080b16;
-    color: white;
-    font-family: Arial, sans-serif;
+.song-detail{
+display:none;
+position:fixed;
+inset:0;
+z-index:20;
+background:#090b12;
+overflow-y:auto;
+padding:20px;
 }
 
-header {
-    text-align: center;
-    padding: 35px 15px;
-    background: linear-gradient(135deg, #101d45, #6828a0);
+.song-detail.active{
+display:block;
 }
 
-header h1 {
-    font-size: 29px;
-    letter-spacing: 2px;
-    margin: 0;
+.detail-content{
+max-width:650px;
+margin:20px auto;
 }
 
-nav {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    padding: 16px 8px;
-    background: #12172a;
-    flex-wrap: wrap;
+.detail-cover{
+width:100%;
+max-width:350px;
+aspect-ratio:1;
+object-fit:cover;
+border-radius:20px;
+display:block;
+margin:20px auto;
 }
 
-button {
-    border: none;
-    border-radius: 8px;
-    padding: 12px 15px;
-    background: #8055e8;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
+.detail-title{
+font-size:30px;
+font-weight:900;
+margin:15px 0 5px;
 }
 
-.secondary { background: #30374d; }
-.delete { background: #dc2626; }
-
-main {
-    max-width: 850px;
-    margin: auto;
-    padding: 20px 14px;
+.detail-artist{
+color:#9aa3b5;
+margin-bottom:20px;
 }
 
-h2 { color: #c4b5fd; }
-
-#status, .message {
-    line-height: 1.6;
-    overflow-wrap: anywhere;
+.detail-actions{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin:20px 0;
 }
 
-.song {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    background: #141a2e;
-    padding: 14px;
-    border-radius: 12px;
-    margin: 15px 0;
+.detail-actions button{
+flex:1;
+min-width:100px;
 }
 
-.song img {
-    width: 90px;
-    height: 90px;
-    object-fit: cover;
-    border-radius: 8px;
+.stream-count{
+background:#151b29;
+border:1px solid #2b3448;
+border-radius:12px;
+padding:15px;
+margin:15px 0;
 }
 
-.song-info {
-    flex: 1;
-    min-width: 150px;
+.comment-item{
+background:#151b29;
+padding:12px;
+border-radius:10px;
+margin:10px 0;
 }
 
-.song-info h3 { margin: 0 0 8px; }
+.detail-audio{
+width:100%;
+margin:15px 0;
+  }
+  /* DS MUSIC - SONG CARD UPDATE 2.0 */
 
-.song-info p { color: #c1c7d7; }
-
-audio {
-    width: 100%;
-    margin: 8px 0;
+.music-card{
+position:relative;
+overflow:hidden;
+border-radius:18px;
+background:#121827;
+border:1px solid #2b3448;
+transition:.2s;
 }
 
-.download {
-    display: inline-block;
-    padding: 10px 13px;
-    background: #16a34a;
-    color: white;
-    border-radius: 7px;
-    text-decoration: none;
-    margin-top: 5px;
+.music-card:hover{
+border-color:#f5c451;
+transform:translateY(-3px);
 }
 
-.panel {
-    display: none;
-    background: #141a2e;
-    padding: 18px;
-    border-radius: 12px;
-    margin-top: 20px;
+.music-art{
+position:relative;
+width:100%;
+aspect-ratio:1;
+overflow:hidden;
+background:#20283a;
 }
 
-input {
-    width: 100%;
-    display: block;
-    margin: 9px 0 16px;
-    padding: 12px;
-    background: #080b16;
-    color: white;
-    border: 1px solid #39415c;
-    border-radius: 7px;
+.music-art img{
+width:100%;
+height:100%;
+object-fit:cover;
+display:block;
+cursor:pointer;
 }
 
-label { display: block; }
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #aaa;
+.music-art .placeholder{
+height:100%;
+cursor:pointer;
 }
+
+.music-play{
+position:absolute;
+right:12px;
+bottom:12px;
+width:48px;
+height:48px;
+border-radius:50%;
+background:#f5c451;
+color:#111;
+font-size:20px;
+box-shadow:0 4px 18px #0009;
+}
+
+.music-info{
+padding:13px;
+}
+
+.music-title{
+font-size:16px;
+font-weight:900;
+overflow:hidden;
+text-overflow:ellipsis;
+white-space:nowrap;
+cursor:pointer;
+}
+
+.music-artist{
+color:#aab3c7;
+font-size:13px;
+margin-top:6px;
+}
+
+.music-stats{
+display:flex;
+flex-wrap:wrap;
+gap:12px;
+color:#aab3c7;
+font-size:11px;
+margin:12px 0;
+}
+
+.music-actions{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:7px;
+margin-top:10px;
+}
+
+.music-actions button{
+padding:9px 5px;
+font-size:11px;
+}
+
+.music-download{
+display:block;
+text-align:center;
+text-decoration:none;
+background:#20283a;
+color:#f5c451;
+border:1px solid #39445d;
+border-radius:10px;
+padding:10px;
+font-size:12px;
+font-weight:bold;
+}
+
+.music-footer{
+border-top:1px solid #293246;
+padding:9px 13px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+color:#8f99ad;
+font-size:9px;
+letter-spacing:1px;
+}
+
+.music-footer b{
+color:#f5c451;
+font-size:11px;
+}
+
+@media(max-width:600px){
+
+.music-info{
+padding:10px;
+}
+
+.music-title{
+font-size:14px;
+}
+
+.music-play{
+width:42px;
+height:42px;
+right:8px;
+bottom:8px;
+}
+
+.music-actions button{
+font-size:10px;
+padding:8px 3px;
+}
+
+.music-stats{
+gap:7px;
+font-size:10px;
+}
+
+  }
+  /* ARTIST IDENTITY CARD ACTIONS */
+
+.artist-card-actions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;
+margin-top:18px;
+}
+
+.artist-card-actions button{
+font-size:11px;
+padding:11px 6px;
+}
+
+.artist-card-actions button:last-child{
+grid-column:1/-1;
+}
+
+#artistCardMessage{
+text-align:center;
+margin-top:10px;
+}
+
+@media(max-width:400px){
+
+.artist-card-actions{
+grid-template-columns:1fr;
+}
+
+  }
+  /* ARTIST PAGE MUST OPEN ABOVE SONG PAGE */
+
+#artistPage{
+z-index:40;
+}
+
+#songDetail{
+z-index:20;
+  }
 </style>
 </head>
 
 <body>
 
 <header>
-    <h1>DIZZY STANDARD</h1>
-    <p>Music • Motivation • Life</p>
-    <p>Welcome to my official music website!</p>
-</header>
+<div class="top">
+<div class="brand">
+<span class="logo">DS</span>DIZZY STANDARD
+<small>OFFICIAL MUSIC SPACE</small>
+</div>
+<div class="row">
 
-<nav>
-    <button type="button" onclick="showLibrary()">🎵 Music Library</button>
-    <button type="button" class="secondary" onclick="showLogin()">🔐 Admin Login</button>
-</nav>
+<button class="secondary small"
+onclick="showAccount()"
+id="accountBtn">Sign in</button>
+
+<button class="small"
+onclick="openCreator()">Creator</button>
+
+</div>
+</div>
+</header>
 
 <main>
 
-<section id="library">
-    <h2>🎵 Music Library</h2>
-    <p>Listen to and download my songs.</p>
-    <p id="status">Connecting to music library...</p>
-    <div id="songs"></div>
+<section class="hero">
+<div class="eyebrow">WELCOME TO THE SOUND</div>
+<h1>Dizzy Standard<br><span class="gold">Music.</span></h1>
+<p>Discover the music, feel the message, and stay connected. A home for songs by Dizzy Standard and featured artists.</p>
+<div class="row">
+<button onclick="document.getElementById('library').scrollIntoView({behavior:'smooth'})">Explore music ↓</button>
+<button class="secondary" onclick="showAccount()">My Account</button>
+</div>
 </section>
 
-<section id="loginPanel" class="panel">
-    <h2>Admin Login</h2>
-    <p>Sign in with your registered Supabase email and password.</p>
-
-    <form id="loginForm">
-        <label for="email">Email</label>
-        <input id="email" type="email" required>
-
-        <label for="password">Password</label>
-        <input id="password" type="password" required>
-
-        <button type="submit">Log In</button>
-    </form>
-
-    <p id="loginStatus" class="message"></p>
+<section class="section" id="library">
+<div class="head">
+<div>
+<div class="eyebrow">LISTEN ANYTIME</div>
+<h2>Music Library</h2>
+<div class="muted" id="songCount">Loading songs…</div>
+</div>
+<input class="search" id="search" placeholder="Search songs or artists…" oninput="renderSongs()">
+</div>
+  <div class="box section" id="musicPlayer">
+  <div class="eyebrow">NOW PLAYING</div>
+  <h3 id="nowPlaying">Choose a song</h3>
+ <div class="muted">
+Use the song Play button or mini player below.
+ </div>
+  <div class="row" style="margin-top:12px">
+    <button onclick="playPause()">▶ / ⏸</button>
+    <button class="secondary" onclick="nextSong()">⏭ Next</button>
+    <button class="secondary" id="repeatBtn" onclick="toggleRepeat()">🔁 Repeat: Off</button>
+  </div>
+  </div>
+<div id="songGrid" class="grid">
+<div class="box muted">Connecting…</div>
+</div>
 </section>
 
-<section id="adminPanel" class="panel">
-    <h2>Admin Dashboard</h2>
-    <p>Upload and manage your music here.</p>
+<section class="section box hidden" id="accountArea">
+<div class="head">
+<div>
+<div class="eyebrow">YOUR SPACE</div>
+<h2>Account & Dashboard</h2>
+</div>
+<button class="secondary small" onclick="document.getElementById('accountArea').classList.add('hidden')">Close</button>
+</div>
 
-    <form id="uploadForm">
-        <label for="title">Song title</label>
-        <input id="title" required>
+<div id="authArea">
 
-        <label for="artist">Artist</label>
-        <input id="artist" value="Dizzy Standard" required>
+<div class="tabs" id="authTabs">
+<button class="tab active" id="loginTab"
+onclick="authMode('login')">Sign in</button>
 
-        <label for="audioFile">Audio file</label>
-        <input id="audioFile" type="file" accept="audio/*" required>
+<button class="tab secondary" id="signupTab"
+onclick="authMode('signup')">Create account</button>
+</div>
 
-        <label for="coverFile">Cover image (optional)</label>
-        <input id="coverFile" type="file" accept="image/*">
+<form class="form" id="authForm">
 
-        <button type="submit">Upload Song</button>
-    </form>
+<input class="field hidden"
+id="fullName"
+placeholder="Your name">
 
-    <p id="uploadStatus" class="message"></p>
+<input class="field"
+id="email"
+type="email"
+placeholder="Email address"
+required>
 
-    <h3>Manage Songs</h3>
-    <div id="adminSongs"></div>
+<input class="field"
+id="password"
+type="password"
+minlength="8"
+placeholder="Password"
+required>
 
-    <button type="button" class="secondary" onclick="logout()">Log Out</button>
+<button id="authSubmit">Sign in</button>
+
+<button type="button"
+class="secondary"
+id="forgotBtn"
+onclick="authMode('forgot')">
+Forgot password?
+</button>
+
+</form>
+
+<!-- SIGNUP AND RESET OTP -->
+<form class="form hidden" id="otpForm">
+
+<div class="notice" id="otpNotice">
+Enter the verification code sent to your email.
+</div>
+
+<input class="field"
+id="otpCode"
+type="text"
+inputmode="numeric"
+autocomplete="one-time-code"
+maxlength="6"
+placeholder="6-digit verification code"
+required>
+
+<button id="verifyOtpBtn">
+Verify code
+</button>
+
+<button type="button"
+class="secondary"
+onclick="resendOTP()">
+Resend code
+</button>
+
+<button type="button"
+class="secondary"
+onclick="authMode('login')">
+Back to sign in
+</button>
+
+</form>
+
+<!-- NEW PASSWORD -->
+<form class="form hidden" id="newPasswordForm">
+
+<h3>Create a new password</h3>
+
+<input class="field"
+id="newPassword"
+type="password"
+minlength="8"
+placeholder="New password"
+required>
+
+<input class="field"
+id="confirmNewPassword"
+type="password"
+minlength="8"
+placeholder="Confirm new password"
+required>
+
+<button>Save new password</button>
+
+</form>
+
+<div class="status" id="authMessage"></div>
+
+</div>
+
+<div id="dashboard" class="hidden">
+<div class="row" style="justify-content:space-between">
+<div>
+<b id="welcome"></b>
+<div class="muted" id="roleLabel"></div>
+</div>
+<button class="danger small" onclick="signOut()">Sign out</button>
+</div>
+
+<div class="tabs" id="dashTabs">
+<button class="tab active" onclick="dashTab('profile',this)">Overview</button>
+<button class="tab secondary hidden" id="adminTab" onclick="dashTab('admin',this)">Admin</button>
+</div>
+
+<div id="profilePanel" class="panel active">
+<div class="notice" id="profileNotice">Your listener account is ready.</div>
+  <!-- ARTIST PROFILE EDITOR -->
+
+<div id="artistProfileEditor"
+class="hidden"
+style="margin-top:20px">
+
+<h3>🎤 My Artist Profile</h3>
+
+<div class="notice">
+Add your artist picture, username and biography.
+Your picture will appear on your public profile
+and downloadable artist card.
+</div>
+
+<div id="editAvatarPreview"
+style="
+width:110px;
+height:110px;
+border-radius:50%;
+background:#20283a;
+border:2px solid #f5c451;
+display:grid;
+place-items:center;
+overflow:hidden;
+margin-bottom:15px;
+color:#f5c451;
+font-size:35px;
+">
+
+DS
+
+</div>
+
+<form class="form" id="artistProfileForm">
+
+<input class="field"
+id="editArtistName"
+placeholder="Artist name"
+required>
+
+<input class="field"
+id="editArtistUsername"
+placeholder="Username e.g. dizzystandard"
+required>
+
+<textarea class="field"
+id="editArtistBio"
+placeholder="Tell listeners about yourself">
+</textarea>
+
+<label class="muted">
+
+Artist profile picture
+
+</label>
+
+<input class="field"
+id="editArtistPhoto"
+type="file"
+accept="image/*">
+
+<button>
+
+Save Artist Profile
+
+</button>
+
+</form>
+
+<div class="status"
+id="artistProfileMessage">
+
+</div>
+
+</div>
+</div>
+
+<div id="applyPanel" class="panel">
+<h3>Apply as an artist</h3>
+<div class="notice">Application fee is set by the administrator. Submit your details and wait for payment instructions and approval.</div>
+<form class="form" id="applyForm">
+<input class="field" id="artistName" placeholder="Artist / stage name" required>
+<input class="field" id="artistEmail" type="email" placeholder="Contact email">
+<textarea class="field" id="artistBio" placeholder="Short artist biography"></textarea>
+<button>Submit application</button>
+</form>
+<div class="status" id="applyMessage"></div>
+</div>
+
+<div id="uploadPanel" class="panel">
+<h3>Upload a song</h3>
+<div class="notice">Only approved artists whose payment is verified can upload.</div>
+<form class="form" id="uploadForm">
+<input class="field" id="songTitle" placeholder="Song title" required>
+<input class="field" id="songArtist" placeholder="Artist name" required>
+<label class="muted">Audio file</label>
+<input class="field" id="audioFile" type="file" accept="audio/*" required>
+<label class="muted">Cover image (optional)</label>
+<input class="field" id="coverFile" type="file" accept="image/*">
+<button>Upload song</button>
+</form>
+<div class="status" id="uploadMessage"></div>
+</div>
+
+<div id="adminPanel" class="panel">
+<h3>Admin controls</h3>
+<div class="notice">Admin access is checked against the admin_users table. Never put a service-role key in this file.</div>
+
+<h4>Artist applications</h4>
+<div id="applicationsList" class="muted">Loading…</div>
+
+<h4>Add a song</h4>
+<form class="form" id="adminUploadForm">
+<input class="field" id="adminSongTitle" placeholder="Song title" required>
+<input class="field" id="adminSongArtist" placeholder="Artist name" required>
+<input class="field" id="adminAudioFile" type="file" accept="audio/*" required>
+<input class="field" id="adminCoverFile" type="file" accept="image/*">
+<button>Publish song</button>
+</form>
+<div class="status" id="adminUploadMessage"></div>
+
+<h4>Artist application fee (₦)</h4>
+<form class="form" id="feeForm">
+<input class="field" id="feeAmount" type="number" min="0" placeholder="2000">
+<button>Save fee</button>
+</form>
+<div class="status" id="feeMessage"></div>
+</div>
+</div>
 </section>
 
 </main>
+  <div id="miniPlayer" class="hidden"
+style="
+position:fixed;
+bottom:12px;
+left:3%;
+width:94%;
+background:#20283a;
+border:1px solid #3b4560;
+border-radius:15px;
+padding:10px;
+display:flex;
+align-items:center;
+gap:10px;
+z-index:15;
+">
 
-<footer>
-    <p>© <span id="year"></span> Dizzy Standard</p>
-    <p>Thank you for listening!</p>
-</footer>
+<div onclick="openSong(activeSong.id)"
+style="flex:1;cursor:pointer;overflow:hidden">
+
+<b id="miniTitle">Song</b>
+
+<div id="miniArtist"
+style="font-size:12px;color:#aaa">
+Artist
+</div>
+
+</div>
+
+<button onclick="playPreviousSong()">⏮</button>
+
+<button id="miniPlay"
+onclick="miniPlayPause()">▶</button>
+
+<button onclick="playNextSong()">⏭</button>
+
+  </div>
+  <!-- ARTIST PROFILE PAGE -->
+
+<div class="song-detail" id="artistPage">
+
+<div class="detail-content">
+
+<button class="secondary"
+onclick="closeArtistProfile()">
+
+← Back
+
+</button>
+
+
+<div style="
+margin-top:20px;
+padding:24px;
+background:linear-gradient(135deg,#302617,#151b29);
+border:1px solid #62502d;
+border-radius:20px;
+text-align:center;
+">
+
+<div id="artistAvatar"
+style="
+width:110px;
+height:110px;
+border-radius:50%;
+background:#20283a;
+border:3px solid #f5c451;
+display:grid;
+place-items:center;
+font-size:42px;
+font-weight:900;
+color:#f5c451;
+margin:auto;
+">
+
+DS
+
+</div>
+
+
+<h1 id="publicArtistName">
+
+Artist
+
+</h1>
+  <div id="publicArtistUsername"
+class="gold">
+
+  </div>
+
+
+<div class="muted">
+
+Official Artist Profile
+
+</div>
+
+
+<p id="publicArtistBio">
+
+Discover the artist's music.
+
+</p>
+
+
+<h2 id="publicFollowers"
+class="gold">
+
+0
+
+</h2>
+
+<div class="muted">
+
+Followers
+
+</div>
+
+
+<button id="profileFollowBtn"
+onclick="toggleArtistFollow()"
+style="margin-top:15px">
+
++ Follow Artist
+
+</button>
+
+  <div class="artist-card-actions">
+
+<button onclick="downloadArtistCard()">
+
+↓ Download Artist Card
+
+</button>
+
+<button class="secondary"
+onclick="shareArtistCard()">
+
+↗ Share Artist Card
+
+</button>
+
+<button class="secondary"
+onclick="shareArtistProfile()">
+
+🔗 Share Profile
+
+</button>
+
+</div>
+
+<div id="artistCardMessage"
+class="status"></div>
+
+</div>
+
+
+<div class="section">
+
+<div class="eyebrow">
+
+ARTIST MUSIC
+
+</div>
+
+<h2>Released Songs</h2>
+
+<div id="publicArtistSongs"
+class="grid">
+
+<div class="box muted">
+
+Loading songs...
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+  <!-- SONG DETAILS PAGE -->
+<div class="song-detail" id="songDetail">
+
+<div class="detail-content">
+
+<button class="secondary" onclick="closeSong()">← Back to music</button>
+
+<img id="detailCover" class="detail-cover hidden">
+
+<div class="detail-title" id="detailTitle"></div>
+
+<div class="detail-artist" id="detailArtist"></div>
+  <div id="songArtistArea"
+style="margin:15px 0">
+
+<div class="row">
+
+<button id="followArtistBtn"
+onclick="toggleArtistFollow()">
+
++ Follow
+
+</button>
+
+<button class="secondary"
+onclick="openArtistProfile()">
+
+👤 View Artist
+
+</button>
+
+</div>
+
+<div class="muted"
+id="detailFollowers"
+style="margin-top:8px">
+
+</div>
+
+  </div>
+
+<audio id="detailAudio" class="detail-audio" controls></audio>
+  <div class="detail-actions">
+    <button class="secondary" onclick="playPreviousSong()">⏮ Previous</button>
+    <button class="secondary" onclick="playNextSong()">Next ⏭</button>
+<button class="secondary" onclick="toggleDetailRepeat()">🔁 Repeat</button>
+  </div>
+
+<div class="stream-count">
+▶ <span id="detailStreams">0</span> Streams
+</div>
+
+<div class="detail-actions">
+
+<button id="detailLike"
+onclick="likeDetailSong()"
+style="background:#242836;color:#aaa">
+♡ Like
+</button>
+
+<button class="secondary" onclick="shareDetailSong()">🔗 Share</button>
+
+<button id="detailReup"
+class="secondary"
+onclick="reupDetailSong()"
+style="color:#aaa">
+🔁 Reup
+</button>
+
+</div>
+
+<h3>💬 Comments</h3>
+
+<div id="detailComments"></div>
+
+<textarea class="field" id="detailComment"
+placeholder="Write a comment..."></textarea>
+
+<button style="margzin-top:10px" onclick="postDetailComment()">
+Post comment
+</button>
+
+<div class="status" id="detailMessage"></div>
+
+</div>
+</div>
+
+<footer>© <span id="year"></span> Dizzy Standard Music ·</footer>
 
 <script>
-(function () {
-"use strict";
+window.addEventListener("error", function(e){
+  const grid=document.getElementById("songGrid");
 
-const URL = "https://xqbpefcmenelrkciqjps.supabase.co";
-const KEY = "sb_publishable_PIDSnqe38T9y42IJiWXP3Q_rLcoSnbl";
+  if(grid){
+    grid.textContent="Website error: "+e.message;
+    grid.style.color="#ff7777";
+  }
+});
+</script>
 
-let db = null;
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-const status = document.getElementById("status");
-const songs = document.getElementById("songs");
+<script>
+const SUPABASE_URL="https://xqbpefcmenelrkciqjps.supabase.co";
+const SUPABASE_KEY="sb_publishable_PIDSnqe38T9y42IJiWXP3Q_rLcoSnbl";
 
-document.getElementById("year").textContent = new Date().getFullYear();
+const db=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+  
+let songs=[];
+let songStats={};
+  let currentSongIndex = -1;
+let repeatSong = false;
+let activeSong = null;
+let streamRecorded = false;
 
-window.showLibrary = function () {
-    document.getElementById("library").style.display = "block";
-    document.getElementById("loginPanel").style.display = "none";
-    document.getElementById("adminPanel").style.display = "none";
-};
+const player = document.getElementById("detailAudio");
 
-window.showLogin = function () {
-    document.getElementById("library").style.display = "block";
-    document.getElementById("loginPanel").style.display = "block";
-    document.getElementById("adminPanel").style.display = "none";
-};
+  // ================================
+// DS MUSIC ARTIST PROFILE SYSTEM
+// ================================
 
-function publicURL(bucket, path) {
-    if (!path) return "";
-    if (path.startsWith("https://")) return path;
+let selectedArtistId=null;
+let selectedArtistName="";
+let artistFollowing=false;
 
-    return URL + "/storage/v1/object/public/" +
-        bucket + "/" +
-        path.split("/").map(encodeURIComponent).join("/");
+
+async function loadArtistFollow(){
+
+if(!activeSong)return;
+
+const artistId=activeSong.artist_user_id;
+
+const name=activeSong.artist||"Artist";
+
+selectedArtistId=artistId||null;
+selectedArtistName=name;
+
+$("detailArtist").textContent=name;
+
+const btn=$("followArtistBtn");
+
+$("detailFollowers").textContent="";
+
+artistFollowing=false;
+
+
+// OLD SONG WITHOUT LINKED ARTIST ACCOUNT
+
+if(!artistId){
+
+btn.disabled=true;
+
+btn.textContent="Artist account not linked";
+
+btn.style.background="#20283a";
+btn.style.color="#aaa";
+
+return;
+
 }
 
-async function loadSongs() {
-    status.textContent = "Loading songs...";
-    songs.replaceChildren();
+
+btn.disabled=false;
+
+btn.textContent="+ Follow";
+
+btn.style.background="#f5c451";
+btn.style.color="#17120a";
+
+
+const result=await db
+
+.from("ds_artist_follows")
+
+.select("*",{count:"exact",head:true})
+
+.eq("artist_id",artistId);
+
+
+if(!result.error){
+
+$("detailFollowers").textContent=
+
+(result.count||0)+" followers";
+
+}
+
+
+// CHECK WHETHER CURRENT USER FOLLOWS
+
+if(currentUser){
+
+const check=await db
+
+.from("ds_artist_follows")
+
+.select("id")
+
+.eq("artist_id",artistId)
+
+.eq("follower_id",currentUser.id)
+
+.maybeSingle();
+
+
+artistFollowing=!!check.data;
+
+}
+
+
+paintFollowButtons();
+
+}
+
+
+// UPDATE FOLLOW BUTTONS
+
+function paintFollowButtons(){
+
+const buttons=[
+
+$("followArtistBtn"),
+
+$("profileFollowBtn")
+
+];
+
+
+buttons.forEach(btn=>{
+
+if(!btn)return;
+
+btn.textContent=artistFollowing
+
+?"✓ Following"
+
+:"+ Follow Artist";
+
+
+btn.style.background=artistFollowing
+
+?"#20283a"
+
+:"#f5c451";
+
+
+btn.style.color=artistFollowing
+
+?"#55d6a4"
+
+:"#17120a";
+
+});
+
+}
+
+
+// FOLLOW OR UNFOLLOW ARTIST
+
+async function toggleArtistFollow(){
+
+if(!currentUser){
+
+alert("Please sign in to follow artists.");
+
+showAccount();
+
+return;
+
+}
+
+
+if(!selectedArtistId){
+
+alert("This song has not been linked to an artist account yet.");
+
+return;
+
+}
+
+
+if(currentUser.id===selectedArtistId){
+
+alert("This is your own artist account.");
+
+return;
+
+}
+
+
+const artistId=selectedArtistId;
+
+let result;
+
+
+if(artistFollowing){
+
+result=await db
+
+.from("ds_artist_follows")
+
+.delete()
+
+.eq("follower_id",currentUser.id)
+
+.eq("artist_id",artistId);
+
+}else{
+
+result=await db
+
+.from("ds_artist_follows")
+
+.insert({
+
+follower_id:currentUser.id,
+
+artist_id:artistId
+
+});
+
+}
+
+
+if(result.error){
+
+alert(result.error.message);
+
+return;
+
+}
+
+
+await loadArtistFollow();
+
+
+if($("artistPage").classList.contains("active")){
+
+await openArtistProfile();
+
+}
+
+}
+
+
+// OPEN PUBLIC ARTIST PROFILE
+
+async function openArtistProfile(){
+
+if(!activeSong)return;
+
+const artistId=activeSong.artist_user_id;
+
+const name=activeSong.artist||"Artist";
+
+selectedArtistId=artistId||null;
+selectedArtistName=name;
+
+
+$("publicArtistName").textContent=name;
+
+$("publicArtistBio").textContent=
+
+"Discover the music of "+name+".";
+
+$("artistAvatar").textContent=
+
+name.substring(0,2).toUpperCase();
+
+
+$("artistPage").classList.add("active");
+
+$("artistPage").scrollTop=0;
+  await loadPublicArtistProfile();
+
+$("publicArtistSongs").innerHTML=
+
+'<div class="box muted">Loading songs...</div>';
+
+
+let artistSongs=[];
+
+
+if(artistId){
+
+artistSongs=songs.filter(s=>
+
+String(s.artist_user_id)===String(artistId)
+
+);
+
+}else{
+
+artistSongs=songs.filter(s=>
+
+(s.artist||"").toLowerCase()===
+
+name.toLowerCase()
+
+);
+
+}
+
+
+// LOAD FOLLOWER COUNT
+
+let count=0;
+
+if(artistId){
+
+const result=await db
+
+.from("ds_artist_follows")
+
+.select("*",{count:"exact",head:true})
+
+.eq("artist_id",artistId);
+
+
+if(!result.error){
+
+count=result.count||0;
+
+}
+
+}
+
+
+$("publicFollowers").textContent=count;
+
+
+const followBtn=$("profileFollowBtn");
+
+followBtn.classList.toggle("hidden",!artistId);
+
+paintFollowButtons();
+
+
+if(!artistSongs.length){
+
+$("publicArtistSongs").innerHTML=
+
+'<div class="box muted">No released songs yet.</div>';
+
+return;
+
+}
+
+
+$("publicArtistSongs").innerHTML=
+
+artistSongs.map(s=>{
+
+const cover=fileUrl(
+
+"cover",
+
+s.cover_url||s.cover_path
+
+);
+
+return `
+
+<article class="music-card">
+
+<div class="music-art">
+
+${cover?
+
+`<img src="${esc(cover)}"
+
+onclick="playArtistSong('${esc(s.id)}')">`
+
+:
+
+`<div class="placeholder"
+
+onclick="playArtistSong('${esc(s.id)}')">
+
+♫
+
+</div>`
+
+}
+
+<button class="music-play"
+
+onclick="playArtistSong('${esc(s.id)}')">
+
+▶
+
+</button>
+
+</div>
+
+
+<div class="music-info">
+
+<div class="music-title"
+
+onclick="playArtistSong('${esc(s.id)}')">
+
+${esc(s.title||"Untitled")}
+
+</div>
+
+<div class="music-artist">
+
+${esc(s.artist||name)}
+
+</div>
+
+</div>
+
+<div class="music-footer">
+
+<b>DS MUSIC</b>
+
+<span>ARTIST RELEASE</span>
+
+</div>
+
+</article>
+
+`;
+
+}).join("");
+
+}
+
+
+// PLAY SONG FROM ARTIST PROFILE
+
+function playArtistSong(songId){
+
+$("artistPage").classList.remove("active");
+
+openSong(songId);
+
+}
+
+
+// CLOSE ARTIST PROFILE
+
+function closeArtistProfile(){
+
+$("artistPage").classList.remove("active");
+
+$("songDetail").classList.add("active");
+
+  }
+  // ===================================
+// DS MUSIC ARTIST IDENTITY CARD
+// AUTOMATIC PNG GENERATOR
+// ===================================
+
+function cardText(ctx,text,x,y,maxWidth){
+
+let value=String(text||"");
+
+while(
+ctx.measureText(value).width>maxWidth
+&& value.length>1
+){
+
+value=value.slice(0,-1);
+
+}
+
+if(value!==String(text||"")){
+
+value=value.slice(0,-2)+"…";
+
+}
+
+ctx.fillText(value,x,y);
+
+}
+
+
+// ROUNDED RECTANGLE
+
+function cardRound(ctx,x,y,w,h,r){
+
+ctx.beginPath();
+
+ctx.roundRect(x,y,w,h,r);
+
+}
+
+
+// DRAW ARTIST CARD
+
+async function generateArtistCard(){
+
+const canvas=document.createElement("canvas");
+
+canvas.width=1080;
+canvas.height=1080;
+
+const ctx=canvas.getContext("2d");
+
+const name=
+
+selectedArtistName||
+
+activeSong?.artist||
+
+"Artist";
+
+const initials=
+
+name.substring(0,2).toUpperCase();
+  let artistImage=null;
+
+if(publicArtistProfile?.avatar_url){
+
+try{
+
+const url=artistPhotoUrl(
+
+publicArtistProfile.avatar_url
+
+);
+
+artistImage=await new Promise((resolve,reject)=>{
+
+const img=new Image();
+
+img.crossOrigin="anonymous";
+
+img.onload=()=>resolve(img);
+
+img.onerror=()=>reject(
+
+new Error("Unable to load artist photo.")
+
+);
+
+img.src=url;
+
+});
+
+}catch(error){
+
+console.log(error.message);
+
+}
+
+  }
+
+const followers=
+
+Number($("publicFollowers").textContent)||0;
+
+
+const artistSongs=songs.filter(s=>{
+
+if(selectedArtistId){
+
+return String(s.artist_user_id)===
+
+String(selectedArtistId);
+
+}
+
+return (s.artist||"").toLowerCase()
+
+===name.toLowerCase();
+
+});
+
+
+let totalStreams=0;
+
+artistSongs.forEach(s=>{
+
+const stat=songStats[String(s.id)]||{};
+
+totalStreams+=Number(stat.streams||0);
+
+});
+
+
+// DARK BACKGROUND
+
+const bg=ctx.createLinearGradient(
+
+0,0,1080,1080
+
+);
+
+bg.addColorStop(0,"#090b12");
+
+bg.addColorStop(.5,"#171a29");
+
+bg.addColorStop(1,"#080a10");
+
+ctx.fillStyle=bg;
+
+ctx.fillRect(0,0,1080,1080);
+
+
+// GOLD LIGHT
+
+const glow=ctx.createRadialGradient(
+
+540,390,20,
+
+540,390,470
+
+);
+
+glow.addColorStop(0,"#f5c45155");
+
+glow.addColorStop(.5,"#f5c45115");
+
+glow.addColorStop(1,"#f5c45100");
+
+ctx.fillStyle=glow;
+
+ctx.fillRect(0,0,1080,1080);
+
+
+// DECORATIVE SOUND WAVES
+
+for(let i=0;i<44;i++){
+
+const x=100+i*20;
+
+const h=
+
+30+
+
+Math.abs(Math.sin(i*.75))*115;
+
+
+ctx.fillStyle=
+
+i%3===0
+
+?"#f5c45130"
+
+:"#f5c45112";
+
+
+cardRound(ctx,x,470-h/2,7,h,4);
+
+ctx.fill();
+
+}
+
+
+// OUTER GOLD BORDER
+
+const border=ctx.createLinearGradient(
+
+0,0,1080,1080
+
+);
+
+border.addColorStop(0,"#f5c451");
+
+border.addColorStop(.5,"#65502d");
+
+border.addColorStop(1,"#f5c451");
+
+
+ctx.strokeStyle=border;
+
+ctx.lineWidth=4;
+
+cardRound(ctx,28,28,1024,1024,35);
+
+ctx.stroke();
+
+
+// INNER BORDER
+
+ctx.strokeStyle="#f5c45135";
+
+ctx.lineWidth=2;
+
+cardRound(ctx,45,45,990,990,25);
+
+ctx.stroke();
+
+
+// HEADER
+
+ctx.fillStyle="#f5c451";
+
+ctx.font="900 35px Arial";
+
+ctx.fillText("DS MUSIC",85,115);
+
+
+ctx.textAlign="right";
+
+ctx.font="bold 18px Arial";
+
+ctx.fillText(
+
+"ARTIST IDENTITY SERIES",
+
+995,105
+
+);
+
+
+ctx.font="16px Arial";
+
+ctx.fillStyle="#aab3c7";
+
+ctx.fillText(
+
+"OFFICIAL ARTIST PROFILE",
+
+995,135
+
+);
+
+
+ctx.textAlign="center";
+
+
+// PROFILE GLOW
+
+ctx.shadowColor="#f5c451";
+
+ctx.shadowBlur=45;
+
+ctx.strokeStyle="#f5c451";
+
+ctx.lineWidth=5;
+
+ctx.beginPath();
+
+ctx.arc(540,340,151,0,Math.PI*2);
+
+ctx.stroke();
+
+ctx.shadowBlur=0;
+
+
+// PROFILE CIRCLE
+
+const circle=ctx.createLinearGradient(
+
+390,190,690,490
+
+);
+
+circle.addColorStop(0,"#2c3448");
+
+circle.addColorStop(1,"#101522");
+
+ctx.fillStyle=circle;
+
+ctx.beginPath();
+
+ctx.arc(540,340,140,0,Math.PI*2);
+
+ctx.fill();
+  // DRAW REAL ARTIST PHOTO
+
+if(artistImage){
+
+ctx.save();
+
+ctx.beginPath();
+
+ctx.arc(540,340,140,0,Math.PI*2);
+
+ctx.clip();
+
+
+const size=Math.min(
+
+artistImage.width,
+
+artistImage.height
+
+);
+
+const sx=(artistImage.width-size)/2;
+
+const sy=(artistImage.height-size)/2;
+
+ctx.drawImage(
+
+artistImage,
+
+sx,sy,size,size,
+
+400,200,280,280
+
+);
+
+ctx.restore();
+
+  }
+
+
+// ARTIST INITIALS
+
+ctx.fillStyle="#f5c451";
+
+ctx.font="900 115px Arial";
+
+ctx.textAlign="center";
+
+ctx.textBaseline="middle";
+
+if(!artistImage){
+
+ctx.fillText(initials,540,345);
+
+  }
+
+ctx.textBaseline="alphabetic";
+
+
+// ARTIST NAME
+
+ctx.fillStyle="#ffffff";
+
+ctx.font="900 64px Arial";
+
+cardText(ctx,name,540,580,900);
+
+
+// ARTIST LABEL
+
+ctx.fillStyle="#f5c451";
+
+ctx.font="bold 24px Arial";
+
+ctx.fillText(
+
+"INDEPENDENT ARTIST",
+
+540,625
+
+);
+
+
+// STATISTICS PANEL
+
+ctx.fillStyle="#101522";
+
+cardRound(ctx,85,690,910,155,20);
+
+ctx.fill();
+
+ctx.strokeStyle="#f5c45150";
+
+ctx.lineWidth=2;
+
+ctx.stroke();
+
+
+const stats=[
+
+{
+
+x:240,
+
+number:followers.toLocaleString(),
+
+label:"FOLLOWERS"
+
+},
+
+{
+
+x:540,
+
+number:totalStreams.toLocaleString(),
+
+label:"STREAMS"
+
+},
+
+{
+
+x:840,
+
+number:artistSongs.length.toLocaleString(),
+
+label:"RELEASES"
+
+}
+
+];
+
+
+stats.forEach(item=>{
+
+ctx.fillStyle="#f5c451";
+
+ctx.font="900 48px Arial";
+
+ctx.fillText(item.number,item.x,755);
+
+ctx.fillStyle="#aab3c7";
+
+ctx.font="bold 19px Arial";
+
+ctx.fillText(item.label,item.x,805);
+
+});
+
+
+// STAT DIVIDERS
+
+ctx.strokeStyle="#f5c45135";
+
+ctx.lineWidth=2;
+
+ctx.beginPath();
+
+ctx.moveTo(390,715);
+
+ctx.lineTo(390,820);
+
+ctx.moveTo(690,715);
+
+ctx.lineTo(690,820);
+
+ctx.stroke();
+
+
+// UNIQUE ARTIST NUMBER
+
+const identity=
+
+String(selectedArtistId||"DS")
+
+.replace(/-/g,"")
+
+.substring(0,8)
+
+.toUpperCase();
+
+
+ctx.fillStyle="#9aa3b5";
+
+ctx.font="bold 17px Arial";
+
+ctx.fillText(
+
+"ARTIST ID  •  "+identity,
+
+540,895
+
+);
+
+
+// FOOTER LINE
+
+ctx.strokeStyle="#f5c45170";
+
+ctx.beginPath();
+
+ctx.moveTo(85,930);
+
+ctx.lineTo(995,930);
+
+ctx.stroke();
+
+
+// BRAND FOOTER
+
+ctx.fillStyle="#ffffff";
+
+ctx.font="900 29px Arial";
+
+ctx.fillText(
+
+"DIZZY STANDARD MUSIC",
+
+540,975
+
+);
+
+
+ctx.fillStyle="#f5c451";
+
+ctx.font="bold 15px Arial";
+
+ctx.fillText(
+
+"FEEL THE SOUND. BE UNIQUE.",
+
+540,1005
+
+);
+
+
+return canvas;
+
+}
+
+
+// DOWNLOAD PNG
+
+async function downloadArtistCard(){
+
+try{
+
+$("artistCardMessage").textContent=
+
+"Generating your PNG card...";
+
+
+const canvas=await generateArtistCard();
+
+
+const blob=await new Promise(resolve=>{
+
+canvas.toBlob(resolve,"image/png");
+
+});
+
+
+if(!blob){
+
+throw new Error("Unable to generate PNG.");
+
+}
+
+
+const filename=
+
+(selectedArtistName||"Artist")
+
+.replace(/[^a-z0-9]/gi,"_")
+
++"_DS_Artist.png";
+
+
+const url=URL.createObjectURL(blob);
+
+const link=document.createElement("a");
+
+link.href=url;
+
+link.download=filename;
+
+link.style.display="none";
+
+document.body.appendChild(link);
+
+link.click();
+
+
+setTimeout(()=>{
+
+link.remove();
+
+URL.revokeObjectURL(url);
+
+},30000);
+
+
+$("artistCardMessage").textContent=
+
+"✓ Download requested. Check your Downloads folder.";
+
+
+}catch(error){
+
+$("artistCardMessage").textContent=
+
+"Download error: "+error.message;
+
+}
+
+  }
+
+
+// SHARE ARTIST CARD AS IMAGE
+
+async function shareArtistCard(){
+
+try{
+
+$("artistCardMessage").textContent=
+
+"Preparing artist card...";
+
+const canvas=await generateArtistCard();
+
+const blob=await new Promise(resolve=>{
+
+canvas.toBlob(resolve,"image/png");
+
+});
+
+if(!blob){
+
+throw new Error("Unable to create image.");
+
+}
+
+const file=new File(
+
+[blob],
+
+"DS_Artist_Card.png",
+
+{type:"image/png"}
+
+);
+
+
+if(
+
+navigator.share &&
+
+navigator.canShare &&
+
+navigator.canShare({files:[file]})
+
+){
+
+await navigator.share({
+
+title:selectedArtistName+" Artist Card",
+
+text:"Discover this artist on Dizzy Standard Music.",
+
+files:[file]
+
+});
+
+$("artistCardMessage").textContent=
+
+"✓ Share opened.";
+
+}else{
+
+await downloadArtistCard();
+
+$("artistCardMessage").textContent=
+
+"Image sharing is not supported here. The PNG was downloaded instead.";
+
+}
+
+}catch(error){
+
+if(error.name==="AbortError")return;
+
+$("artistCardMessage").textContent=
+
+"Error: "+error.message;
+
+}
+
+}
+
+
+// SHARE ARTIST PROFILE LINK
+
+async function shareArtistProfile(){
+
+const url=new URL(window.location.href);
+
+url.searchParams.set(
+
+"artist",
+
+selectedArtistId||selectedArtistName
+
+);
+
+try{
+
+if(navigator.share){
+
+await navigator.share({
+
+title:selectedArtistName,
+
+text:"Discover "+selectedArtistName+
+
+" on Dizzy Standard Music.",
+
+url:url.toString()
+
+});
+
+}else{
+
+await navigator.clipboard.writeText(
+
+url.toString()
+
+);
+
+$("artistCardMessage").textContent=
+
+"✓ Artist profile link copied.";
+
+}
+
+}catch(error){
+
+if(error.name==="AbortError")return;
+
+$("artistCardMessage").textContent=
+
+"Unable to share: "+error.message;
+
+}
+
+  }
+  // =================================
+// ARTIST PROFILE PHOTO SYSTEM
+// =================================
+
+let publicArtistProfile=null;
+
+
+function artistPhotoUrl(path){
+
+if(!path)return "";
+
+return fileUrl("ds-avatars",path);
+
+}
+
+
+// SHOW OR HIDE ARTIST EDITOR
+
+async function loadMyArtistProfile(){
+
+if(!currentUser)return;
+
+const editor=$("artistProfileEditor");
+
+if(!editor)return;
+
+editor.classList.toggle(
+
+"hidden",
+
+!artistApproved&&!isAdmin
+
+);
+
+if(!artistApproved&&!isAdmin)return;
+
+
+const result=await db
+
+.from("ds_artist_profiles")
+
+.select("*")
+
+.eq("user_id",currentUser.id)
+
+.maybeSingle();
+
+
+if(result.error){
+
+$("artistProfileMessage").textContent=
+
+result.error.message;
+
+return;
+
+}
+
+
+const p=result.data||{};
+
+$("editArtistName").value=
+
+p.artist_name||currentUser.user_metadata?.full_name||"";
+
+$("editArtistUsername").value=
+
+p.username||"";
+
+$("editArtistBio").value=
+
+p.bio||"";
+
+
+if(p.avatar_path){
+
+const url=artistPhotoUrl(p.avatar_path);
+
+$("editAvatarPreview").innerHTML=
+
+`<img src="${esc(url)}"
+
+style="width:100%;height:100%;object-fit:cover">`;
+
+}
+
+}
+
+
+// PREVIEW SELECTED PHOTO
+
+$("editArtistPhoto").addEventListener(
+
+"change",()=>{
+
+const file=$("editArtistPhoto").files[0];
+
+if(!file)return;
+
+const reader=new FileReader();
+
+reader.onload=()=>{
+
+$("editAvatarPreview").innerHTML=
+
+`<img src="${reader.result}"
+
+style="width:100%;height:100%;object-fit:cover">`;
+
+};
+
+reader.readAsDataURL(file);
+
+});
+
+
+// SAVE ARTIST PROFILE
+
+$("artistProfileForm").addEventListener(
+
+"submit",async e=>{
+
+e.preventDefault();
+
+if(!currentUser){
+
+alert("Sign in first.");
+
+return;
+
+}
+
+if(!artistApproved&&!isAdmin){
+
+alert("Your artist account must be approved first.");
+
+return;
+
+}
+
+
+const name=$("editArtistName").value.trim();
+
+const username=$("editArtistUsername").value
+
+.trim()
+
+.toLowerCase()
+
+.replace(/^@/,"");
+
+const bio=$("editArtistBio").value.trim();
+
+const photo=$("editArtistPhoto").files[0];
+
+
+if(!/^[a-z0-9_.]{3,30}$/.test(username)){
+
+$("artistProfileMessage").textContent=
+
+"Username must be 3–30 characters using letters, numbers, dots or underscores.";
+
+return;
+
+}
+
+
+$("artistProfileMessage").textContent=
+
+"Saving profile...";
+
+
+try{
+
+let avatarPath=null;
+
+
+const existing=await db
+
+.from("ds_artist_profiles")
+
+.select("avatar_path")
+
+.eq("user_id",currentUser.id)
+
+.maybeSingle();
+
+
+if(existing.error)throw existing.error;
+
+
+avatarPath=existing.data?.avatar_path||null;
+
+
+if(photo){
+
+if(!photo.type.startsWith("image/")){
+
+throw new Error("Choose a valid image.");
+
+}
+
+if(photo.size>5*1024*1024){
+
+throw new Error("Choose an image below 5 MB.");
+
+}
+
+
+const ext=
+
+photo.name.split(".").pop()
+
+.toLowerCase()
+
+.replace(/[^a-z0-9]/g,"");
+
+
+avatarPath=
+
+currentUser.id+"/avatar_"+Date.now()+"."+ext;
+
+
+const upload=await db.storage
+
+.from("ds-avatars")
+
+.upload(avatarPath,photo,{
+
+contentType:photo.type
+
+});
+
+
+if(upload.error)throw upload.error;
+
+}
+
+
+const result=await db
+
+.from("ds_artist_profiles")
+
+.upsert({
+
+user_id:currentUser.id,
+
+artist_name:name,
+
+username:username,
+
+bio:bio,
+
+avatar_path:avatarPath,
+
+updated_at:new Date().toISOString()
+
+},{onConflict:"user_id"});
+
+
+if(result.error)throw result.error;
+
+
+$("artistProfileMessage").textContent=
+
+"✓ Artist profile saved successfully!";
+
+
+$("editArtistPhoto").value="";
+
+await loadMyArtistProfile();
+
+
+}catch(error){
+
+$("artistProfileMessage").textContent=
+
+"Error: "+error.message;
+
+}
+
+});
+
+
+// LOAD PUBLIC ARTIST PROFILE
+async function loadPublicArtistProfile(){
+
+publicArtistProfile=null;
+
+const avatar=$("artistAvatar");
+
+avatar.textContent=
+(selectedArtistName||"DS")
+.substring(0,2).toUpperCase();
+
+$("publicArtistUsername").textContent="";
+
+if(!selectedArtistId)return;
+
+const artistId=selectedArtistId;
+
+try{
+
+const result=await db
+.from("ds_creator_profiles")
+.select("artist_name,username,bio,avatar_url")
+.eq("user_id",artistId)
+.eq("status","approved")
+.maybeSingle();
+
+if(result.error)throw result.error;
+
+if(String(selectedArtistId)!==String(artistId))return;
+
+const p=result.data;
+
+if(!p)return;
+
+publicArtistProfile=p;
+
+if(p.artist_name){
+
+$("publicArtistName").textContent=p.artist_name;
+
+selectedArtistName=p.artist_name;
+
+}
+
+$("publicArtistBio").textContent=
+p.bio||"Discover this artist's music.";
+
+$("publicArtistUsername").textContent=
+p.username?"@"+p.username:"";
+
+if(p.avatar_url){
+
+const url=artistPhotoUrl(p.avatar_url);
+
+const img=document.createElement("img");
+
+img.src=url;
+
+img.alt=p.artist_name||"Artist";
+
+img.crossOrigin="anonymous";
+
+img.style.width="100%";
+
+img.style.height="100%";
+
+img.style.objectFit="cover";
+
+img.style.borderRadius="50%";
+
+img.onerror=()=>{
+
+avatar.textContent=
+(selectedArtistName||"DS")
+.substring(0,2).toUpperCase();
+
+};
+
+avatar.replaceChildren(img);
+
+}
+
+}catch(error){
+
+console.log("Artist profile error:",error.message);
+
+}
+
+  }
+function updateMiniPlayer(){
+
+if(!activeSong)return;
+
+$("miniTitle").textContent =
+activeSong.title || "Untitled";
+
+$("miniArtist").textContent =
+activeSong.artist || "Dizzy Standard";
+
+$("nowPlaying").textContent =
+activeSong.title + " — " + activeSong.artist;
+
+$("miniPlayer").classList.remove("hidden");
+}
+
+function playSong(index){
+
+if(!songs.length)return;
+
+currentSongIndex =
+(index + songs.length) % songs.length;
+
+openSong(songs[currentSongIndex].id);
+}
+
+function playPause(){
+
+if(!activeSong){
+
+playSong(0);
+return;
+}
+
+miniPlayPause();
+}
+
+function nextSong(){
+playNextSong();
+}
+
+function toggleRepeat(){
+toggleDetailRepeat();
+  }
+let currentUser=null;
+let isAdmin=false;
+let artistApproved=false;
+let mode="login";
+let otpEmail="";
+let otpPurpose="";
+let resetVerified=false;
+let authBusy=false;
+function $(id) {
+  return document.getElementById(id);
+  }
+
+$("year").textContent=new Date().getFullYear();
+  function openCreator(){
+
+const link="PASTE_YOUR_ARTIST_WEBSITE_URL_HERE";
+
+if(link.includes("PASTE_YOUR")){
+
+alert("Add your artist website link first.");
+
+return;
+
+}
+
+window.open(link,"_blank");
+
+  }
+
+function showAccount(){
+$("accountArea").classList.remove("hidden");
+$("accountArea").scrollIntoView({behavior:"smooth"});
+}
+
+function say(id,t){
+$(id).textContent=t;
+}
+
+function esc(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+function authMode(m){
+
+mode=m;
+resetVerified=false;
+
+$("authForm").classList.remove("hidden");
+$("otpForm").classList.add("hidden");
+$("newPasswordForm").classList.add("hidden");
+
+$("fullName").classList.toggle(
+"hidden",m!=="signup"
+);
+
+$("password").classList.toggle(
+"hidden",m==="forgot"
+);
+
+$("password").required=m!=="forgot";
+$("fullName").required=m==="signup";
+
+$("forgotBtn").classList.toggle(
+"hidden",m!=="login"
+);
+
+$("authSubmit").textContent=
+m==="signup"?"Create account":
+m==="forgot"?"Send reset code":"Sign in";
+
+$("loginTab").classList.toggle(
+"active",m==="login"
+);
+
+$("signupTab").classList.toggle(
+"active",m==="signup"
+);
+
+$("email").value=otpEmail||$("email").value;
+
+say("authMessage","");
+  }
+
+function fileUrl(bucket,p){
+if(!p)return"";
+if(/^https?:\/\//i.test(p))return p;
+return db.storage.from(bucket).getPublicUrl(p).data.publicUrl;
+}
+
+async function loadSongs(){
+
+  const grid = document.getElementById("songGrid");
+  const count = document.getElementById("songCount");
+
+  grid.innerHTML =
+    '<div class="box muted">Connecting to Supabase...</div>';
+
+  try{
+
+    const result = await db
+      .from("songs")
+      .select("*")
+      .order("created_at",{
+        ascending:false
+      });
+
+    if(result.error){
+      throw result.error;
+    }
+
+    songs = result.data || [];
+
+    count.textContent =
+      songs.length + " song(s)";
+
+    if(!songs.length){
+
+      grid.innerHTML =
+        '<div class="box muted">' +
+        'Supabase connected, but no songs were returned. ' +
+        'Check songs table and SELECT permissions.' +
+        '</div>';
+
+      return;
+    }
+
+    // Display songs before loading statistics
+    songStats = {};
+
+    renderSongs();
+
+  }catch(error){
+
+    console.error("SONG LOAD ERROR:",error);
+
+    count.textContent = "Loading failed";
+
+    grid.innerHTML =
+      '<div class="box muted" style="color:#ff7777">' +
+      '<b>Song loading error:</b><br>' +
+      esc(error.message || String(error)) +
+      '</div>';
+
+    return;
+  }
+
+  // Statistics must not block the music
+  try{
+
+    const result = await db
+      .from("ds_song_public_stats")
+      .select("*");
+
+    if(result.error){
+      console.log(
+        "Statistics error:",
+        result.error.message
+      );
+      return;
+    }
+
+    (result.data || []).forEach(item=>{
+      songStats[String(item.song_id)] = item;
+    });
+
+    renderSongs();
+
+  }catch(error){
+    console.log(
+      "Statistics error:",
+      error.message
+    );
+  }
+
+  }
+  
+function renderSongs(){
+
+const q=($("search").value||"").toLowerCase();
+
+const arr=songs.filter(s=>
+
+(s.title||"").toLowerCase().includes(q)||
+
+(s.artist||"").toLowerCase().includes(q)
+
+);
+
+$("songCount").textContent=
+arr.length+" song(s)";
+
+if(!arr.length){
+
+$("songGrid").innerHTML=
+'<div class="box muted">No songs found yet.</div>';
+
+return;
+
+}
+
+$("songGrid").innerHTML=arr.map(s=>{
+
+const id=esc(s.id);
+
+let audio="";
+let cover="";
+
+try{
+  audio=fileUrl(
+    "Music",
+    s.audio_url||s.audio_path
+  )||"";
+}catch(e){
+  console.log("Audio URL:",e);
+}
+
+try{
+  cover=fileUrl(
+    "cover",
+    s.cover_url||s.cover_path
+  )||"";
+}catch(e){
+  console.log("Cover URL:",e);
+  }
+
+const stats=songStats[String(s.id)]||{};
+
+return `
+
+<article class="music-card">
+
+<div class="music-art">
+
+${cover?
+
+`<img src="${esc(cover)}"
+alt="Song cover"
+onclick="openSong('${id}')">`
+
+:
+
+`<div class="placeholder"
+onclick="openSong('${id}')">
+♫
+</div>`
+
+}
+
+<button class="music-play"
+onclick="playFromLibrary('${id}')">
+
+▶
+
+</button>
+
+</div>
+
+
+<div class="music-info">
+
+<div class="music-title"
+onclick="openSong('${id}')">
+
+${esc(s.title||"Untitled")}
+
+</div>
+
+
+<div class="music-artist">
+
+${esc(s.artist||"Dizzy Standard")}
+
+</div>
+
+
+<div class="music-stats">
+
+<span>▶ ${Number(stats.streams||0)} streams</span>
+
+<span>♡ ${Number(stats.likes||0)}</span>
+
+<span>🔁 ${Number(stats.reups||0)}</span>
+
+<span>💬 ${Number(stats.comments||0)}</span>
+
+</div>
+
+
+${audio?
+
+`<a class="music-download"
+href="${esc(audio)}"
+download>
+
+↓ Download song
+
+</a>`
+
+:""
+
+}
+
+
+<div class="music-actions">
+
+<button id="like-${id}"
+class="secondary"
+onclick="likeSong('${id}')">
+
+♡ Like
+
+</button>
+
+
+<button class="secondary"
+onclick="shareSong('${id}')">
+
+🔗 Share
+
+</button>
+
+
+<button class="secondary"
+onclick="reupSong('${id}')">
+
+🔁 Reup
+
+</button>
+
+
+<button class="secondary"
+onclick="showComments('${id}')">
+
+💬 Comment
+
+</button>
+
+</div>
+
+
+<div id="comments-${id}"
+class="hidden"
+style="margin-top:12px">
+
+<textarea class="field"
+id="commentText-${id}"
+placeholder="Write a comment...">
+</textarea>
+
+<button class="small"
+style="margin-top:8px"
+onclick="addComment('${id}')">
+
+Post comment
+
+</button>
+
+<div id="commentList-${id}"
+class="muted"
+style="margin-top:10px">
+
+</div>
+
+</div>
+
+
+<div class="status"
+id="songMessage-${id}">
+
+</div>
+
+</div>
+
+
+<div class="music-footer">
+
+<b>DS MUSIC</b>
+
+<span>FEEL THE SOUND</span>
+
+</div>
+
+</article>
+
+`;
+
+}).join("");
+
+
+arr.forEach(s=>{
+  try{
+    updateLikeButtons(s.id);
+  }catch(e){
+    console.log("Like button:",e);
+  }
+});
+
+  }
+  async function updateLikeButtons(songId){
+
+if(!currentUser)return;
+
+const {data,error}=await db
+.from("song_likes")
+.select("id")
+.eq("song_id",songId)
+.eq("user_id",currentUser.id)
+.maybeSingle();
+
+if(error)return;
+
+const liked=!!data;
+
+const outside=$("like-"+songId);
+
+if(outside){
+
+outside.textContent=
+liked?"♥ Liked":"♡ Like";
+
+outside.style.color=
+liked?"#ff3434":"#aaa";
+
+outside.style.background=
+liked?"#4a202b":"#20283a";
+
+}
+
+if(
+activeSong &&
+String(activeSong.id)===String(songId)
+){
+
+const detail=$("detailLike");
+
+detail.textContent=
+liked?"♥ Liked":"♡ Like";
+
+detail.style.color=
+liked?"#ff3434":"#aaa";
+
+detail.style.background=
+liked?"#4a202b":"#242836";
+
+}
+
+  }
+  // ❤️ LIKE SONG
+async function likeSong(songId){
+if(!currentUser){
+alert("Please sign in to like songs.");
+showAccount();
+return;
+}
+
+const msg=$("songMessage-"+songId);
+
+const check=await db.from("song_likes")
+.select("id")
+.eq("song_id",songId)
+.eq("user_id",currentUser.id)
+.maybeSingle();
+
+if(check.error){
+say("songMessage-"+songId,check.error.message);
+return;
+}
+
+if(check.data){
+const r=await db.from("song_likes")
+.delete()
+.eq("song_id",songId)
+.eq("user_id",currentUser.id);
+
+say("songMessage-"+songId,r.error?r.error.message:"Like removed.");
+}else{
+const r=await db.from("song_likes")
+.insert({
+song_id:songId,
+user_id:currentUser.id
+});
+
+say("songMessage-"+songId,r.error?r.error.message:"❤️ Song liked!");
+}
+
+await updateLikeButtons(songId);
+
+  }
+
+
+// 🔗 SHARE SONG
+async function shareSong(songId){
+const song=songs.find(s=>String(s.id)===String(songId));
+
+if(!song)return;
+
+const url=fileUrl("Music",song.audio_url||song.audio_path);
+
+const shareData={
+title:song.title,
+text:"Listen to "+song.title+" by "+song.artist+" on Dizzy Standard Music",
+url:url
+};
+
+try{
+if(navigator.share){
+await navigator.share(shareData);
+}else{
+await navigator.clipboard.writeText(url);
+alert("Song link copied!");
+}
+}catch(e){
+console.log(e);
+}
+}
+
+
+// 🔁 REUP SONG
+async function reupSong(songId){
+if(!currentUser){
+alert("Please sign in to reup songs.");
+showAccount();
+return;
+}
+
+const check=await db.from("song_reups")
+.select("id")
+.eq("song_id",songId)
+.eq("user_id",currentUser.id)
+.maybeSingle();
+
+if(check.error){
+say("songMessage-"+songId,check.error.message);
+return;
+}
+
+if(check.data){
+say("songMessage-"+songId,"You already reuped this song.");
+return;
+}
+
+const r=await db.from("song_reups").insert({
+song_id:songId,
+user_id:currentUser.id
+});
+
+say("songMessage-"+songId,
+r.error?r.error.message:"🔁 Song reuped!");
+}
+
+
+// 💬 SHOW COMMENTS
+async function showComments(songId){
+const box=$("comments-"+songId);
+
+box.classList.toggle("hidden");
+
+if(box.classList.contains("hidden"))return;
+
+const r=await db.from("song_comments")
+.select("id,user_id,comment,created_at")
+.eq("song_id",songId)
+.order("created_at",{ascending:false});
+
+const list=$("commentList-"+songId);
+
+if(r.error){
+list.textContent=r.error.message;
+return;
+}
+
+if(!r.data.length){
+list.textContent="No comments yet.";
+return;
+}
+
+list.innerHTML=r.data.map(c=>`
+<div class="notice">
+${esc(c.comment)}
+<div class="muted">
+${esc(new Date(c.created_at).toLocaleString())}
+</div>
+</div>
+`).join("");
+}
+
+
+// 💬 POST COMMENT
+async function addComment(songId){
+if(!currentUser){
+alert("Please sign in to comment.");
+showAccount();
+return;
+}
+
+const input=$("commentText-"+songId);
+const comment=input.value.trim();
+
+if(!comment){
+alert("Write a comment first.");
+return;
+}
+
+const r=await db.from("song_comments").insert({
+song_id:songId,
+user_id:currentUser.id,
+comment:comment
+});
+
+if(r.error){
+say("songMessage-"+songId,r.error.message);
+return;
+}
+
+input.value="";
+
+say("songMessage-"+songId,"Comment posted!");
+
+showComments(songId);
+  }
+  // CURRENT SONG
+function playFromLibrary(songId){
+
+const index=songs.findIndex(
+s=>String(s.id)===String(songId)
+);
+
+if(index===-1)return;
+
+if(
+activeSong &&
+String(activeSong.id)===String(songId)
+){
+
+miniPlayPause();
+
+}else{
+
+playSong(index);
+
+}
+
+  }
+  
+// OPEN SONG DETAILS
+function openSong(songId){
+
+const song=songs.find(
+s=>String(s.id)===String(songId)
+);
+
+if(!song)return;
+
+const sameSong=
+activeSong &&
+String(activeSong.id)===String(song.id);
+
+activeSong=song;
+
+currentSongIndex=songs.findIndex(
+s=>String(s.id)===String(song.id)
+);
+
+$("detailTitle").textContent=
+song.title || "Untitled";
+
+$("detailArtist").textContent=
+song.artist || "Dizzy Standard";
+
+const cover=fileUrl(
+"cover",
+song.cover_url || song.cover_path
+);
+
+if(cover){
+
+$("detailCover").src=cover;
+$("detailCover").classList.remove("hidden");
+
+}else{
+
+$("detailCover").classList.add("hidden");
+
+}
+
+if(!sameSong){
+
+streamRecorded=false;
+
+player.src=fileUrl(
+"Music",
+song.audio_url || song.audio_path
+);
+
+$("detailStreams").textContent="0";
+$("detailComment").value="";
+$("detailMessage").textContent="";
+
+loadSongStreams(song.id);
+loadDetailComments(song.id);
+refreshSongActions();
+
+}
+  loadArtistFollow();
+
+updateMiniPlayer();
+
+$("songDetail").classList.add("active");
+
+if(!sameSong || player.paused){
+
+player.play().catch(console.log);
+
+}
+
+  }
+  function miniPlayPause(){
+
+if(player.paused){
+
+player.play().catch(console.log);
+
+}else{
+
+player.pause();
+
+}
+
+}
+
+player.addEventListener("play",()=>{
+
+$("miniPlay").textContent="Ⅱ";
+
+});
+
+player.addEventListener("pause",()=>{
+
+$("miniPlay").textContent="▶";
+
+});
+  
+// CLOSE SONG DETAILS
+function closeSong(){
+
+$("songDetail").classList.remove("active");
+
+if(activeSong){
+
+$("miniPlayer").classList.remove("hidden");
+
+}
+
+  }
+  // LIKE SONG FROM DETAILS PAGE
+async function likeDetailSong(){
+
+if(!activeSong)return;
+
+await likeSong(activeSong.id);
+
+await refreshSongActions();
+
+  }
+  async function refreshSongActions(){
+
+if(!activeSong)return;
+
+const like=$("detailLike");
+const reup=$("detailReup");
+
+like.textContent="♡ Like";
+like.style.color="#aaa";
+like.style.background="#242836";
+
+reup.textContent="🔁 Reup";
+reup.style.color="#aaa";
+
+if(!currentUser)return;
+
+const [l,r]=await Promise.all([
+
+db.from("song_likes")
+.select("id")
+.eq("song_id",activeSong.id)
+.eq("user_id",currentUser.id)
+.maybeSingle(),
+
+db.from("song_reups")
+.select("id")
+.eq("song_id",activeSong.id)
+.eq("user_id",currentUser.id)
+.maybeSingle()
+
+]);
+
+if(l.data){
+
+like.textContent="♥ Liked";
+like.style.color="#ff3434";
+like.style.background="#4a202b";
+
+}
+
+if(r.data){
+
+reup.textContent="🔁 Reupped";
+reup.style.color="#35e18b";
+
+}
+
+  }
+
+// SHARE SONG FROM DETAILS PAGE
+function shareDetailSong() {
+    if (activeSong) {
+        shareSong(activeSong.id);
+    }
+}
+
+// REUP SONG FROM DETAILS PAGE
+async function reupDetailSong(){
+
+if(!activeSong)return;
+
+await reupSong(activeSong.id);
+
+await refreshSongActions();
+
+  }
+  async function getCommentNames(comments){
+
+const ids=[
+...new Set(
+comments.map(c=>c.user_id)
+)
+];
+
+const names={};
+
+if(!ids.length)return names;
+
+const {data,error}=await db
+.from("profiles")
+.select("id,full_name")
+.in("id",ids);
+
+if(error){
+
+console.log(
+"Profile error:",
+error.message
+);
+
+return names;
+
+}
+
+(data||[]).forEach(p=>{
+
+names[p.id]=
+p.full_name || "Listener";
+
+});
+
+return names;
+
+  }
+
+// LOAD SONG COMMENTS
+async function loadDetailComments(songId) {
+    const box = $("detailComments");
+
+    box.textContent = "Loading comments...";
 
     try {
-        const result = await db
-            .from("songs")
-            .select("id,title,artist,audio_path,cover_path,created_at")
+        const { data, error } = await db
+            .from("song_comments")
+            .select("*")
+            .eq("song_id", songId)
             .order("created_at", { ascending: false });
 
-        if (result.error) throw result.error;
-
-        if (!result.data || result.data.length === 0) {
-            status.textContent = "No songs uploaded yet.";
+        if (error) {
+            box.textContent = "Error: " + error.message;
             return;
         }
 
-        status.textContent = result.data.length + " song(s) available.";
+        if (!data || data.length === 0) {
+            box.textContent = "No comments yet. Be the first!";
+            return;
+        }
+      const names=await getCommentNames(data);
 
-        result.data.forEach(function (song) {
-            const card = document.createElement("div");
-            card.className = "song";
+        box.innerHTML = data.map(comment => `
+            <div class="comment-item">
 
-            if (song.cover_path) {
-                const image = document.createElement("img");
-                /* CORRECTED BUCKET NAME */
-                image.src = publicURL("cover", song.cover_path);
-                image.alt = "Song cover";
-                card.appendChild(image);
-            }
+<b>${esc(names[comment.user_id] || "Listener")}</b>
 
-            const info = document.createElement("div");
-            info.className = "song-info";
+<p>${esc(comment.comment)}</p>
 
-            const title = document.createElement("h3");
-            title.textContent = song.title;
+<small class="muted">
+${esc(new Date(comment.created_at).toLocaleString())}
+</small>
 
-            const artist = document.createElement("p");
-            artist.textContent = song.artist;
-
-            info.appendChild(title);
-            info.appendChild(artist);
-
-            if (song.audio_path) {
-                const audio = document.createElement("audio");
-                audio.controls = true;
-                audio.preload = "none";
-
-                /* CORRECTED BUCKET NAME */
-                audio.src = publicURL("Music", song.audio_path);
-
-                info.appendChild(audio);
-
-                const download = document.createElement("a");
-                download.className = "download";
-
-                /* CORRECTED BUCKET NAME */
-                download.href = publicURL("Music", song.audio_path);
-
-                download.download = "";
-                download.textContent = "Download Song";
-                download.target = "_blank";
-                download.rel = "noopener";
-                info.appendChild(download);
-            }
-
-            card.appendChild(info);
-            songs.appendChild(card);
-        });
+</div>
+        `).join("");
 
     } catch (error) {
-        console.error(error);
-        status.textContent = "Error loading songs: " + error.message;
+        box.textContent = "Error: " + error.message;
     }
-}
+  }
 
-async function checkAdmin() {
-    const sessionResult = await db.auth.getSession();
-    const session = sessionResult.data.session;
+// POST A COMMENT
+async function postDetailComment() {
+    const message = $("detailMessage");
+    const input = $("detailComment");
 
-    if (!session) return false;
+    message.textContent = "";
 
-    const result = await db
-        .from("admin_users")
-        .select("user_id")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-
-    if (result.error) throw result.error;
-    return Boolean(result.data);
-}
-
-async function refreshAdminSongs() {
-    const container = document.getElementById("adminSongs");
-    container.replaceChildren();
-
-    const result = await db
-        .from("songs")
-        .select("id,title")
-        .order("created_at", { ascending: false });
-
-    if (result.error) throw result.error;
-
-    result.data.forEach(function (song) {
-        const row = document.createElement("div");
-        row.className = "song";
-
-        const name = document.createElement("span");
-        name.textContent = song.title;
-        name.style.flex = "1";
-
-        const button = document.createElement("button");
-        button.className = "delete";
-        button.textContent = "Delete";
-
-        button.onclick = async function () {
-            if (!confirm("Delete " + song.title + "?")) return;
-
-            const result = await db
-                .from("songs")
-                .delete()
-                .eq("id", song.id);
-
-            if (result.error) {
-                alert("Delete failed: " + result.error.message);
-                return;
-            }
-
-            await loadSongs();
-            await refreshAdminSongs();
-        };
-
-        row.appendChild(name);
-        row.appendChild(button);
-        container.appendChild(row);
-    });
-}
-
-document.getElementById("loginForm").onsubmit = async function (event) {
-    event.preventDefault();
-
-    const message = document.getElementById("loginStatus");
-    message.textContent = "Signing in...";
-
-    try {
-        const result = await db.auth.signInWithPassword({
-            email: document.getElementById("email").value.trim(),
-            password: document.getElementById("password").value
-        });
-
-        if (result.error) throw result.error;
-
-        if (!(await checkAdmin())) {
-            await db.auth.signOut();
-            throw new Error("This account is not registered as an admin.");
-        }
-
-        document.getElementById("loginPanel").style.display = "none";
-        document.getElementById("adminPanel").style.display = "block";
-        message.textContent = "";
-
-        await refreshAdminSongs();
-
-    } catch (error) {
-        message.textContent = "Login failed: " + error.message;
-    }
-};
-
-document.getElementById("uploadForm").onsubmit = async function (event) {
-    event.preventDefault();
-
-    const message = document.getElementById("uploadStatus");
-    message.textContent = "Uploading...";
-
-    try {
-        if (!(await checkAdmin())) {
-            throw new Error("Please log in as admin.");
-        }
-
-        const title = document.getElementById("title").value.trim();
-        const artist = document.getElementById("artist").value.trim();
-        const audioFile = document.getElementById("audioFile").files[0];
-        const coverFile = document.getElementById("coverFile").files[0];
-
-        if (!audioFile) throw new Error("Choose an audio file.");
-
-        const unique = Date.now() + "_" +
-            Math.random().toString(36).slice(2, 8);
-
-        const safe = function (name) {
-            return name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        };
-
-        const audioPath = unique + "_" + safe(audioFile.name);
-
-        const audioUpload = await db.storage
-            .from("Music")
-            .upload(audioPath, audioFile);
-
-        if (audioUpload.error) throw audioUpload.error;
-
-        let coverPath = "";
-
-        if (coverFile) {
-            coverPath = unique + "_" + safe(coverFile.name);
-
-            const coverUpload = await db.storage
-                .from("cover")
-                .upload(coverPath, coverFile);
-
-            if (coverUpload.error) throw coverUpload.error;
-        }
-
-        const insert = await db.from("songs").insert({
-            title: title,
-            artist: artist,
-            audio_path: audioPath,
-            cover_path: coverPath
-        });
-
-        if (insert.error) throw insert.error;
-
-        message.textContent = "Song uploaded successfully!";
-        document.getElementById("uploadForm").reset();
-
-        await loadSongs();
-        await refreshAdminSongs();
-
-    } catch (error) {
-        message.textContent = "Upload failed: " + error.message;
-    }
-};
-
-window.logout = async function () {
-    await db.auth.signOut();
-    document.getElementById("adminPanel").style.display = "none";
-    document.getElementById("loginPanel").style.display = "none";
-    window.showLibrary();
-};
-
-function startWebsite() {
-    if (!window.supabase) {
-        status.textContent =
-            "Supabase library failed to load. Check internet and refresh.";
+    if (!activeSong) {
+        message.textContent = "Open a song first.";
         return;
     }
 
-    db = window.supabase.createClient(URL, KEY);
+    const comment = input.value.trim();
+
+    if (!comment) {
+        message.textContent = "Write a comment first.";
+        return;
+    }
+
+    message.textContent = "Posting comment...";
+
+    try {
+        const { data: { user }, error: userError } =
+            await db.auth.getUser();
+
+        if (userError) {
+            message.textContent = userError.message;
+            return;
+        }
+
+        if (!user) {
+            message.textContent = "Please sign in first.";
+            return;
+        }
+
+        const { error } = await db
+            .from("song_comments")
+            .insert({
+                song_id: activeSong.id,
+                user_id: user.id,
+                comment: comment
+            });
+
+        if (error) {
+            message.textContent = "Error: " + error.message;
+            return;
+        }
+
+        input.value = "";
+
+        message.textContent = "Comment posted successfully!";
+
+        await loadDetailComments(activeSong.id);
+      refreshSongActions();
+
+    } catch (error) {
+        message.textContent = "Error: " + error.message;
+    }
+  }
+// PLAY NEXT SONG
+
+function playNextSong(){
+
+if(!songs.length)return;
+
+const index=
+(currentSongIndex+1)%songs.length;
+
+openSong(songs[index].id);
+
+}
+
+// PLAY PREVIOUS SONG
+
+function playPreviousSong(){
+
+if(!songs.length)return;
+
+const index=
+(currentSongIndex-1+songs.length)
+%songs.length;
+
+openSong(songs[index].id);
+
+  }
+  function toggleDetailRepeat(){
+
+repeatSong=!repeatSong;
+
+$("repeatBtn").textContent=
+
+repeatSong
+?"🔁 Repeat: On"
+:"🔁 Repeat: Off";
+
+$("detailMessage").textContent=
+
+repeatSong
+?"🔁 Repeat is ON"
+:"🔁 Repeat is OFF";
+
+$("repeatBtn").style.background=
+
+repeatSong
+?"#35e18b"
+:"#20283a";
+
+}
+
+
+// UPDATE MINI PLAY BUTTON
+
+player.addEventListener("play",()=>{
+
+$("miniPlay").textContent="Ⅱ";
+
+});
+
+player.addEventListener("pause",()=>{
+
+$("miniPlay").textContent="▶";
+
+});
+
+
+// COUNT STREAM ONLY AFTER SONG ENDS
+
+player.addEventListener("ended",async()=>{
+
+await recordSongStream();
+
+if(repeatSong){
+
+player.currentTime=0;
+
+streamRecorded=false;
+
+player.play().catch(console.log);
+
+}else{
+
+playNextSong();
+
+}
+
+});
+  // RECORD SONG STREAM
+
+async function recordSongStream() {
+
+    if (!activeSong || streamRecorded) return;
+
+    streamRecorded = true;
+
+    const { error } = await db
+        .from("song_streams")
+        .insert({
+            song_id: activeSong.id
+        });
+
+    if (error) {
+        console.log("Stream error:", error.message);
+        streamRecorded = false;
+        return;
+    }
+
+    loadSongStreams(activeSong.id);
+}
+
+// LOAD STREAM COUNT
+async function loadSongStreams(songId) {
+
+    const { count, error } = await db
+        .from("song_streams")
+        .select("*", { count: "exact", head: true })
+        .eq("song_id", songId);
+
+    if (error) {
+        console.log("Count error:", error.message);
+        return;
+    }
+
+    $("detailStreams").textContent = count || 0;
+  }
+
+async function updateAccount(){
+const logged=!!currentUser;
+
+$("authArea").classList.toggle("hidden",logged);
+$("dashboard").classList.toggle("hidden",!logged);
+$("accountBtn").textContent=logged?"My dashboard":"Sign in";
+
+if(!logged){
+isAdmin=false;
+artistApproved=false;
+return;
+}
+
+const [ar,pr]=await Promise.all([
+db.from("admin_users").select("user_id").eq("user_id",currentUser.id).maybeSingle(),
+db.from("artist_applications").select("*").eq("user_id",currentUser.id).maybeSingle()
+]);
+
+isAdmin=!!ar.data;
+const app=pr.data;
+
+artistApproved=!!app&&app.status==="approved"&&app.payment_verified===true&&app.blocked!==true;
+  await loadMyArtistProfile();
+
+$("welcome").textContent="Welcome, "+(currentUser.user_metadata?.full_name||currentUser.email);
+
+$("roleLabel").textContent=isAdmin?"Administrator":artistApproved?"Approved artist":"Listener";
+
+$("adminTab").classList.toggle("hidden",!isAdmin);
+
+$("profileNotice").textContent=app?
+`Application: ${app.status}. Payment verified: ${app.payment_verified?"Yes":"No"}.`:
+"Your listener account is ready. Enjoy the Music.";
+
+if(app)$("artistName").value=app.artist_name||"";
+
+if(isAdmin){
+loadApplications();
+loadFee();
+}
+}
+
+async function initUser(){
+
+const {data}=await db.auth.getSession();
+
+const user=data.session?.user||null;
+
+currentUser=user?.email_confirmed_at?user:null;
+
+await updateAccount();
+
+  }
+  function validPassword(password){
+
+return password.length>=8
+&& /[A-Z]/.test(password)
+&& /[a-z]/.test(password)
+&& /[0-9]/.test(password)
+&& /[^A-Za-z0-9]/.test(password);
+
+}
+
+const passwordRules=
+"Use at least 8 characters, including an uppercase letter, lowercase letter, number and special character.";
+  
+// ==================================
+// DS GLOBAL STYLE AUTHENTICATION
+// DIZZY STANDARD MUSIC
+// ==================================
+
+function authError(error){
+
+let message=error.message||"Something went wrong.";
+
+if(message.includes("Email not confirmed")){
+return "Verify your email using the 6-digit code first.";
+}
+
+if(message.includes("Invalid login credentials")){
+return "Incorrect email or password.";
+}
+
+if(message.includes("Token has expired")){
+return "This code has expired. Request another code.";
+}
+
+if(message.includes("rate limit")){
+return "Too many requests. Please wait and try again.";
+}
+
+return message;
+
+}
+
+
+// LOGIN / SIGNUP / FORGOT PASSWORD
+
+$("authForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+if(authBusy)return;
+
+authBusy=true;
+
+const email=$("email").value.trim().toLowerCase();
+const password=$("password").value;
+const name=$("fullName").value.trim();
+
+say("authMessage","Please wait...");
+
+try{
+
+// CREATE ACCOUNT
+
+if(mode==="signup"){
+
+if(!name){
+say("authMessage","Enter your name.");
+return;
+}
+
+if(!validPassword(password)){
+say("authMessage",passwordRules);
+return;
+}
+
+const {data,error}=await db.auth.signUp({
+
+email:email,
+password:password,
+
+options:{
+data:{
+full_name:name
+}
+}
+
+});
+
+if(error)throw error;
+
+otpEmail=email;
+otpPurpose="signup";
+
+if(data.session){
+
+currentUser=data.user;
+
+await updateAccount();
+
+say("authMessage","Account created successfully.");
+
+return;
+
+}
+
+openOTP();
+
+say("authMessage",
+"Enter the 6-digit code sent to your email.");
+
+}
+
+
+// FORGOT PASSWORD
+
+else if(mode==="forgot"){
+
+const {error}=await db.auth.resetPasswordForEmail(email);
+
+if(error)throw error;
+
+otpEmail=email;
+otpPurpose="recovery";
+resetVerified=false;
+
+openOTP();
+
+say("authMessage",
+"Check your email for the password reset code.");
+
+}
+
+
+// NORMAL LOGIN
+
+else{
+
+const {data,error}=await db.auth.signInWithPassword({
+
+email:email,
+password:password
+
+});
+
+if(error){
+
+if(error.message.includes("Email not confirmed")){
+
+otpEmail=email;
+otpPurpose="signup";
+
+const result=await db.auth.resend({
+
+type:"signup",
+email:email
+
+});
+
+openOTP();
+
+say("authMessage",
+
+result.error
+?"Enter your existing verification code or request another one."
+:"A new verification code was requested.");
+
+return;
+
+}
+
+throw error;
+
+}
+
+currentUser=data.user;
+
+otpPurpose="";
+resetVerified=false;
+
+await updateAccount();
+
+say("authMessage","Signed in successfully.");
+
+}
+
+}catch(error){
+
+say("authMessage",authError(error));
+
+}finally{
+
+authBusy=false;
+
+}
+
+});
+
+
+// OPEN VERIFICATION SCREEN
+
+function openOTP(){
+
+$("authForm").classList.add("hidden");
+
+$("otpForm").classList.remove("hidden");
+
+$("newPasswordForm").classList.add("hidden");
+
+$("otpCode").value="";
+
+$("otpNotice").textContent=
+
+otpPurpose==="signup"
+
+?"Enter the account verification code sent to "+otpEmail
+
+:"Enter the password reset code sent to "+otpEmail;
+
+$("otpCode").focus();
+
+}
+
+
+// VERIFY 6-DIGIT CODE
+
+$("otpForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+if(authBusy)return;
+
+const token=$("otpCode").value.trim();
+
+if(!/^\d{6}$/.test(token)){
+
+say("authMessage","Enter the correct 6-digit code.");
+
+return;
+
+}
+
+authBusy=true;
+
+say("authMessage","Checking code...");
+
+try{
+
+const {data,error}=await db.auth.verifyOtp({
+
+email:otpEmail,
+token:token,
+type:otpPurpose
+
+});
+
+if(error)throw error;
+
+if(!data.session){
+
+throw new Error("No verified session returned.");
+
+}
+
+
+// SIGNUP SUCCESS
+
+if(otpPurpose==="signup"){
+
+currentUser=data.user;
+
+otpPurpose="";
+resetVerified=false;
+
+await updateAccount();
+
+say("authMessage","Account verified successfully!");
+
+alert("Welcome to Dizzy Standard Music!");
+
+}
+
+
+// PASSWORD RESET SUCCESS
+
+else if(otpPurpose==="recovery"){
+
+resetVerified=true;
+
+currentUser=null;
+
+$("authArea").classList.remove("hidden");
+
+$("dashboard").classList.add("hidden");
+
+$("authForm").classList.add("hidden");
+
+$("otpForm").classList.add("hidden");
+
+$("newPasswordForm").classList.remove("hidden");
+
+say("authMessage","Code verified. Create your new password.");
+
+$("newPassword").focus();
+
+}
+
+}catch(error){
+
+say("authMessage",authError(error));
+
+}finally{
+
+authBusy=false;
+
+}
+
+});
+
+
+// RESEND CODE
+
+async function resendOTP(){
+
+if(authBusy)return;
+
+authBusy=true;
+
+say("authMessage","Requesting another code...");
+
+try{
+
+let result;
+
+if(otpPurpose==="signup"){
+
+result=await db.auth.resend({
+
+type:"signup",
+email:otpEmail
+
+});
+
+}else if(otpPurpose==="recovery"){
+
+result=await db.auth.resetPasswordForEmail(otpEmail);
+
+}else{
+
+throw new Error("Start again from the sign-in page.");
+
+}
+
+if(result.error)throw result.error;
+
+say("authMessage","Code requested. Check your inbox and spam folder.");
+
+}catch(error){
+
+say("authMessage",authError(error));
+
+}finally{
+
+authBusy=false;
+
+}
+
+}
+
+
+// SAVE NEW PASSWORD
+
+$("newPasswordForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+if(authBusy)return;
+
+if(!resetVerified || otpPurpose!=="recovery"){
+
+say("authMessage","Verify your reset code first.");
+
+return;
+
+}
+
+const password=$("newPassword").value;
+
+const confirm=$("confirmNewPassword").value;
+
+if(!validPassword(password)){
+
+say("authMessage",passwordRules);
+
+return;
+
+}
+
+if(password!==confirm){
+
+say("authMessage","Passwords do not match.");
+
+return;
+
+}
+
+authBusy=true;
+
+say("authMessage","Saving password...");
+
+try{
+
+const {error}=await db.auth.updateUser({
+
+password:password
+
+});
+
+if(error)throw error;
+
+await db.auth.signOut();
+
+currentUser=null;
+
+resetVerified=false;
+
+otpPurpose="";
+
+otpEmail="";
+
+$("newPasswordForm").reset();
+
+await updateAccount();
+
+authMode("login");
+
+say("authMessage",
+
+"Password changed successfully. Sign in with your new password.");
+
+alert("Password changed successfully!");
+
+}catch(error){
+
+say("authMessage",authError(error));
+
+}finally{
+
+authBusy=false;
+
+}
+
+});
+
+
+// SIGN OUT
+
+async function signOut(){
+
+const {error}=await db.auth.signOut();
+
+if(error){
+
+say("authMessage",authError(error));
+
+return;
+
+}
+
+currentUser=null;
+
+otpPurpose="";
+otpEmail="";
+resetVerified=false;
+
+await updateAccount();
+
+authMode("login");
+
+  }
+
+function dashTab(n,b){
+["profile","apply","upload","admin"].forEach(x=>
+$(x+"Panel").classList.toggle("active",x===n)
+);
+
+document.querySelectorAll("#dashTabs .tab").forEach(x=>
+x.classList.remove("active")
+);
+
+b.classList.add("active");
+
+if(n==="admin"&&isAdmin)loadApplications();
+}
+
+$("applyForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+if(!currentUser)return;
+
+say("applyMessage","Submitting…");
+
+const p={
+user_id:currentUser.id,
+artist_name:$("artistName").value.trim(),
+email:$("artistEmail").value.trim()||currentUser.email,
+bio:$("artistBio").value.trim(),
+status:"pending"
+};
+
+const r=await db.from("artist_applications").upsert(p,{onConflict:"user_id"});
+
+say("applyMessage",r.error?r.error.message:"Application submitted. Wait for admin review.");
+
+if(!r.error)await updateAccount();
+});
+
+async function uploadSong(admin){
+const pre=admin?"admin":"";
+
+const title=$(pre+"SongTitle").value.trim();
+const artist=$(pre+"SongArtist").value.trim();
+const audio=$(pre+"AudioFile").files[0];
+const cover=$(pre+"CoverFile").files[0];
+
+const out=admin?"adminUploadMessage":"uploadMessage";
+
+if(!audio){
+say(out,"Choose an audio file.");
+return;
+}
+
+say(out,"Uploading audio…");
+
+const folder=currentUser.id+"/"+Date.now();
+
+const clean=n=>n.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+const ap=folder+"/"+clean(audio.name);
+
+let r=await db.storage.from("Music").upload(ap,audio);
+
+if(r.error){
+say(out,r.error.message);
+return;
+}
+
+let cp=null;
+
+if(cover){
+cp=folder+"/"+clean(cover.name);
+r=await db.storage.from("cover").upload(cp,cover);
+
+if(r.error){
+say(out,"Cover upload failed: "+r.error.message);
+return;
+}
+}
+
+say(out,"Saving song…");
+
+const row={
+title,
+artist,
+audio_path:ap,
+cover_path:cp,
+artist_user_id:admin?null:currentUser.id
+};
+
+r=await db.from("songs").insert(row);
+
+if(r.error){
+say(out,"Upload stored, but song row failed: "+r.error.message);
+return;
+}
+
+say(out,"Song published!");
+
+$(admin?"adminUploadForm":"uploadForm").reset();
+
+loadSongs();
+}
+
+$("uploadForm").addEventListener("submit",e=>{
+e.preventDefault();
+uploadSong(false);
+});
+
+$("adminUploadForm").addEventListener("submit",e=>{
+e.preventDefault();
+if(isAdmin)uploadSong(true);
+});
+
+async function loadApplications(){
+const r=await db.from("artist_applications").select("*").order("created_at",{ascending:false});
+
+if(r.error){
+$("applicationsList").textContent=r.error.message;
+return;
+}
+
+if(!r.data?.length){
+$("applicationsList").textContent="No applications yet.";
+return;
+}
+
+$("applicationsList").innerHTML=r.data.map(a=>`
+<div class="box" style="margin:9px 0">
+<b>${esc(a.artist_name)}</b>
+<div class="muted">${esc(a.email)} · ${esc(a.status)} · Payment: ${a.payment_verified?"Verified":"Not verified"}</div>
+<div class="row" style="margin-top:9px">
+<button class="small" onclick="reviewApp('${a.id}','approved')">Approve</button>
+<button class="secondary small" onclick="reviewApp('${a.id}','rejected')">Reject</button>
+<button class="secondary small" onclick="verifyPay('${a.id}',${!a.payment_verified})">${a.payment_verified?"Unverify":"Verify payment"}</button>
+<button class="danger small" onclick="blockApp('${a.id}',${!a.blocked})">${a.blocked?"Unblock":"Block"}</button>
+</div>
+</div>
+`).join("");
+}
+
+async function reviewApp(id,status){
+const r=await db.from("artist_applications").update({status}).eq("id",id);
+if(r.error)alert(r.error.message);
+else loadApplications();
+}
+
+async function verifyPay(id,v){
+const r=await db.from("artist_applications").update({payment_verified:v}).eq("id",id);
+if(r.error)alert(r.error.message);
+else loadApplications();
+}
+
+async function blockApp(id,v){
+const r=await db.from("artist_applications").update({blocked:v}).eq("id",id);
+if(r.error)alert(r.error.message);
+else loadApplications();
+}
+
+async function loadFee(){
+const r=await db.from("site_settings").select("setting_value").eq("setting_key","artist_application_fee").maybeSingle();
+if(r.data)$("feeAmount").value=r.data.setting_value;
+}
+
+$("feeForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const r=await db.from("site_settings").upsert({
+setting_key:"artist_application_fee",
+setting_value:$("feeAmount").value
+},{onConflict:"setting_key"});
+
+say("feeMessage",r.error?r.error.message:"Fee saved.");
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+
+setTimeout(async()=>{
+
+// Do not open the dashboard while resetting password
+
+if(otpPurpose==="recovery"){
+
+return;
+
+}
+
+const user=session?.user||null;
+
+currentUser=user?.email_confirmed_at
+?user
+:null;
+
+await updateAccount();
+
+if(currentUser){
+
+songs.forEach(s=>{
+updateLikeButtons(s.id);
+});
+
+if(activeSong){
+
+refreshSongActions();
+
+}
+
+}
+
+},0);
+
+});
+  
+document.addEventListener("DOMContentLoaded", () => {
     loadSongs();
-}
-
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startWebsite);
-} else {
-    startWebsite();
-}
-
-})();
+    initUser();
+});
+  
 </script>
-
+  <script>
+document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
 </body>
-  </html>
+</html>
