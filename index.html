@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090b12">
+  <link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>Dizzy Standard Music</title>
 
 <style>
@@ -485,6 +487,65 @@ z-index:20;
 
 <body>
 
+  <div id="installScreen" style="
+position:fixed;
+inset:0;
+z-index:99999;
+background:#090b12;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:25px;
+text-align:center;
+color:white;
+font-family:Arial,sans-serif;
+">
+  <div style="max-width:400px;width:100%;">
+
+    <h1 style="color:#f5c451;font-size:30px;">
+      DIZZY STANDARD
+    </h1>
+
+    <p style="color:#aaa;">OFFICIAL MUSIC APP</p>
+
+    <h2>Welcome to your music world.</h2>
+
+    <p style="color:#bbb;line-height:1.6;">
+      Install Dizzy Standard Music for quick access
+      to your favourite music and artists.
+    </p>
+
+    <button id="installButton" style="
+    width:100%;
+    padding:16px;
+    background:#f5c451;
+    color:#090b12;
+    border:0;
+    border-radius:10px;
+    font-size:17px;
+    font-weight:bold;
+    ">
+      INSTALL APP
+    </button>
+
+    <button id="continueButton" style="
+    margin-top:15px;
+    padding:12px;
+    background:transparent;
+    color:white;
+    border:1px solid #555;
+    border-radius:10px;
+    width:100%;
+    ">
+      Continue in Browser
+    </button>
+
+    <p style="color:#777;font-size:12px;margin-top:20px;">
+      Your music. Your world. Dizzy Standard.
+    </p>
+
+  </div>
+  </div>
 <header>
 <div class="top">
 <div class="brand">
@@ -2735,19 +2796,8 @@ function $(id) {
 
 $("year").textContent=new Date().getFullYear();
   function openCreator(){
-
-const link="PASTE_YOUR_ARTIST_WEBSITE_URL_HERE";
-
-if(link.includes("PASTE_YOUR")){
-
-alert("Add your artist website link first.");
-
-return;
-
-}
-
-window.open(link,"_blank");
-
+  window.location.href =
+  "https://dizzystandard08-sys.github.io/DS-CREATOR-FOR-ARTIST/";
   }
 
 function showAccount(){
@@ -4576,6 +4626,53 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
   <script>
 document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+  <script>
+let installPrompt = null;
+
+const screen = document.getElementById("installScreen");
+const installBtn = document.getElementById("installButton");
+const continueBtn = document.getElementById("continueButton");
+
+const installed =
+  window.matchMedia("(display-mode: standalone)").matches ||
+  window.navigator.standalone === true;
+
+if (installed || sessionStorage.getItem("continueBrowser")) {
+  screen.style.display = "none";
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  installBtn.textContent = "INSTALL APP";
+});
+
+installBtn.addEventListener("click", async () => {
+  if (!installPrompt) {
+    alert("If installation is available, open Chrome's menu and tap Install app or Add to Home screen. If you don't see it, the website may not be ready for installation yet.");
+    return;
+  }
+
+  installPrompt.prompt();
+
+  const result = await installPrompt.userChoice;
+
+  if (result.outcome === "accepted") {
+    screen.style.display = "none";
+  }
+
+  installPrompt = null;
+});
+
+continueBtn.addEventListener("click", () => {
+  sessionStorage.setItem("continueBrowser", "yes");
+  screen.style.display = "none";
+});
+
+window.addEventListener("appinstalled", () => {
+  screen.style.display = "none";
+});
   </script>
 </body>
 </html>
